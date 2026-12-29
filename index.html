@@ -100,6 +100,7 @@ button.sm{min-height:36px;padding:6px 14px;font-size:15px;border-radius:10px}
 /* list rows */
 .item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-top:.5px solid var(--separator);flex-wrap:wrap}
 .item:first-child{border-top:0}
+.guide{width:100%;height:auto;display:block;border-radius:12px;margin:0 0 14px}
 .item .t{font-weight:600}.item .d{font-size:13px;color:var(--label-2);direction:ltr;text-align:end}
 /* faults */
 details{border-top:.5px solid var(--separator)}
@@ -239,7 +240,7 @@ body{padding-bottom:calc(110px + var(--safe-b))}
 </head>
 <body>
 <div class="wrap">
-  <header class="hero"><div class="eyebrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M3 12h18M8 7V4h8v3"/></svg>Wuxi SICI · Siemens Smart 700 · <bdi dir="ltr">v4.4</bdi></div>
+  <header class="hero"><div class="eyebrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M3 12h18M8 7V4h8v3"/></svg>Wuxi SICI · Siemens Smart 700 · <bdi dir="ltr">v4.5</bdi></div>
   <h1>فني ماكينة السلوفان</h1>
   <p class="sub">اكتب أبعاد البوكس، ويطلعلك كارت الظبط كامل بالترتيب.</p></header>
 
@@ -263,6 +264,7 @@ body{padding-bottom:calc(110px + var(--safe-b))}
   <section id="v-products" class="hide"><div class="card"><h2>الظبطات المحفوظة</h2><div id="plist"></div></div></section>
 
   <section id="v-fix" class="hide">
+    <div id="cases"></div>
     <div class="card"><h2>مصلّح العيوب</h2>
       <p class="note" style="margin:0 0 12px">غيّر حاجة واحدة بس في المرة وجرّب 3 بوكسات قبل التغيير اللي بعده. الترتيب من الأرجح للأقل. دي من أدلة ماكينات اللف الصيني من نفس التصميم، مش من كتالوج SICI نفسه.</p>
       <div id="fixlist"></div>
@@ -491,8 +493,10 @@ function gen(fromProduct){
     if(!p.auto)return;
     if(!exact||vals[p.id]==null||vals[p.id]==='')vals[p.id]=autoVal(p,l,w,h,k);
   });
-  cur={id:exact?exact.id:null,name:name||(exact?exact.name:''),l,w,h,vals,k,
-    src:exact?(exact.ok?'ok':'try'):'calc',nearName:near?near.name||(near.l+'×'+near.w+'×'+near.h):'',nearOk:!!(near&&near.ok),nearDims:near?near.l+'×'+near.w+'×'+near.h:''};
+  /* اسم جديد بنفس المقاس = ظبطة جديدة، ماتكتبش فوق القديمة */
+  const same=exact&&(fromProduct||!name||exact.name===name);
+  cur={id:same?exact.id:null,name:name||(exact?exact.name:''),l,w,h,vals,k,
+    src:exact?(same&&exact.ok?'ok':'try'):'calc',nearName:near?near.name||(near.l+'×'+near.w+'×'+near.h):'',nearOk:!!(near&&near.ok),nearDims:near?near.l+'×'+near.w+'×'+near.h:''};
   drawRun();
 }
 function drawRun(){
@@ -582,13 +586,14 @@ function saveProduct(ok){
 
 /* ---------- المحفوظ ---------- */
 function drawProducts(){
-  $('#plist').innerHTML=S.products.length?S.products.map(p=>`<div class="item">
+  const cs=CASES.map(c=>{const s=caseSaved(c);return `<div class="item"><div><div class="t">${esc(c.name)} <span class="badge b-ok">مؤكدة</span></div><div class="d" style="direction:rtl;text-align:start">${s?'المشاكل والحلول بالصور':'التركيبة مؤكدة، ناقص تسجيل المقاس وأرقام الشاشة'}</div></div><div class="row">${s?'':`<button class="sm" data-act="casenum" data-id="${c.id}">سجّل أرقامه</button>`}<button class="sm" data-act="case" data-id="${c.id}">المشاكل والحلول</button></div></div>`}).join('');
+  $('#plist').innerHTML=cs+(S.products.length?S.products.map(p=>`<div class="item">
     <div><div class="t">${esc(p.name)} <span class="badge ${p.ok?'b-ok':'b-try'}">${p.ok?'مؤكدة':'تجربة'}</span></div>
     <div class="d">${p.l} × ${p.w} × ${p.h} mm · ${esc(p.date||'')}</div></div>
     <div class="row"><button class="sm" data-act="open" data-id="${p.id}">افتح الكارت</button>
     ${p.ok?`<button class="sm" data-act="calibp" data-id="${p.id}">عايِر منها</button>`:''}
     <button class="sm danger" data-act="delp" data-id="${p.id}">احذف</button></div></div>`).join('')
-  :'<p style="opacity:.85">لسه مفيش ظبطات. اطلع كارت لأي بوكس واحفظ القيم اللي تنجح.</p>';
+  :'<p style="opacity:.85">لسه مفيش ظبطات. اطلع كارت لأي بوكس واحفظ القيم اللي تنجح.</p>');
 }
 
 
@@ -631,7 +636,8 @@ const FIX=[
  ['السلوفان مشدود زيادة أو بيتقطع',['قلّل فرامل الرول 5 إلى 10%.','بعّد ألواح الطي 0.5 مم.','زوّد Film length 2 مم.','دوّر على رايش أو حافة حادة في مسار الفيلم.']],
  ['الطول ناقص والشريط الدهبي مكرمش',['فرامل الرول عالية، قلّلها.','اتأكد إن Film length مطابق للكارت.']],
  ['الفيلم بيرفرف أو بيتكرمش قبل ما يوصل للبوكس',['فرامل الرول واطية، زوّدها.','نضّف البكر واتأكد إنه بيلف حر.']],
- ['اللحام الطولي (Long side) مفتوح أو ضعيف',['زوّد Long side sealing 5 درجات واستنى دقيقتين.','لو وصلت لآخر المدى: زوّد ضغط هوا اللحام 0.05 (مايعديش 0.35).','نضّف وش السخان.','بعدها بس قلّل السرعة.']],
+ ['اللحام الطولي (Long side) مفتوح أو ضعيف',['الأول اتأكد إن السخان نازل على تراكب الطبقتين، مش على طبقة واحدة (شوف «اللحام مش في نص الجنب»).','زوّد Long side sealing 5 درجات واستنى دقيقتين.','لو وصلت لآخر المدى: زوّد ضغط هوا اللحام 0.05 (مايعديش 0.35).','نضّف وش السخان.','بعدها بس قلّل السرعة.']],
+ ['اللحام مش في نص الجنب أو مكرمش من ناحية واحدة',['علّم وش البوكس اللي فوق، وقيس بُعد تراكب السلوفان عن نص الجنب.','التراكب فوق النص: ارفع الوحدة العلوية. تحت النص: نزّلها. ابدأ بـ 5 مم وجرّب.','لو البعد زاد، اعكس الاتجاه.','ماتغيّرش Film length: بيوسّع التراكب أو يضيّقه، مش بيوسّطه.','الصور في حلول «بوكس رشوش روز جولد» فوق.']],
  ['اللحام شكله أبيض مطفي قبل ما تفتحه',['ده من الحرارة الزيادة: قلّل 5 درجات.','لو البياض بيظهر بس لما تفتح اللحام بإيدك ده طبيعي في فيلم co-ex.']],
  ['انكماش أو كرمشة جنب اللحام',['قلّل 5 درجات من السخان ده (غالبًا Iron).','لو مستمر: راجع شدة الرول والتراكب.']],
  ['الطرف مقفول من بره بس الطبقات من جوه مش ملزوقة',['زوّد Left وRight spot sealing 5 درجات.','اتأكد إن السخانات لامسة البوكس.']],
@@ -643,7 +649,20 @@ const FIX=[
  ['السكينة مش بتقطع نضيف',['شغّل Cutter من شاشة Manual وشوف الحركة.','لو الطرفين بيقطعوا والنص لأ أو العكس: السكينة محتاجة سن.']],
  ['إنذار Low air pressure',['ارفع المنظم الرئيسي لـ 0.6 MPa على الأقل.','اتأكد إن الكومبريسور شغال ومفيش تسريب.']]
 ];
-function drawFix(){$('#fixlist').innerHTML=FIX.map(f=>`<details><summary>${f[0]}</summary><ol>${f[1].map(x=>`<li>${x}</li>`).join('')}</ol></details>`).join('')}
+/* ---------- بوكسات ليها مشاكل وحلول مسجلة بالصور ---------- */
+const CASES=[{id:'rosegold',name:'بوكس رشوش روز جولد',date:'2026-12-29',items:[
+ ['اللحام مش في نص الجنب وبيتفتح','seam',['في صورة العيب: تراكب السلوفان كان بعيد حوالي 10 مم عن النص (محسوبة على جنب 75 مم)، والسخان ماسك حوالي 5 مم بس من الطبقتين.','اكتب رقم المسطرة عند الحرف السفلي للوحدة العلوية.','فك الذراع البرتقالي العلوي ولف العمود المربع العلوي: التراكب فوق النص ارفع، تحت النص نزّل.','ابدأ بـ 5 مم، ولو البعد زاد اعكس.','سيب Film length وحرارة Long side. لو الكرمشة فضلت بعد التوسيط، نزّل Long side 5 درجات.']],
+ ['اللحام سريع ومش بيلحق يمسك','air',['وسّط التراكب الأول (المشكلة اللي قبل دي).','نزّل Host درجة: من 16 لـ 12، أو من 12 لـ 10.','لو لسه بيفتح، زوّد حرارة المكان اللي بيفتح بس 5 درجات واستنى دقيقتين.','آخر حل هوا اللحام: من المنظم الصغير، زوّد 0.05 MPa، ومايعديش 0.35.']],
+ ['السلوفان نازل مايل ومكرمش',null,['شيل البوكسات، ودوس Feed a film وبعدها Cutter، وقيس القطعة من الناحيتين.','ناحية أطول من التانية: وسّط الرول، ونضّف البكر، وراجع فرامل الرول والسكينة.','الناحيتين متساويين: راجع دخلة البوكس والخيوط وألواح الطي.']],
+ ['المثلثات فوق وتحت مش متساوية','fold',['المسافة بين البوكس ولوح الطي 1.5 إلى 3 مم، نفس الرقم فوق وتحت.','الظبط من الوحدة السفلية بس.']],
+ ['المثلثات بتفتح عند المخرج','side',['قيس عند أول اللوحين وآخرهم: 1 إلى 1.5 مم في الأربع نقط.','لو مختلفين، فك الذراع البرتقالي ووازي اللوح مع البوكس.']],
+ ['المثلث بيتكرمش عند دخلة البوكس','entry-height',['القالب بنفس مقاس البوكس، والبوكس داخل عدل وفي النص.','سن اللوح المدبب فوق المثلث العلوي مباشرة: واطي ارفعه، عالي نزّله، 1 مم في المرة ونفس الارتفاع في الناحيتين.']],
+ ['شرح كل جزء عند دخلة البوكس','entry',['وظيفة كل جزء والوضع الصح والظبط. وظايف الأجزاء 3 و4 و6 و8 مفهومة من الصور، مش من الكتالوج.']],
+ ['العمود السفلي بيطلع ببطء','rod',['بيسرع لما ترفع Host: ده طبيعي، حركته مربوطة بسرعة الماكينة.','بيطلع بتقطيع: افصل الكهربا والهوا، نضّف العمود والجلبة النحاس، ونقطتين زيت خفيف.','اللوح الأبيض هو البطيء: محبس السلندر ربع لفة عكس عقارب الساعة.','ماتفكش مسامير الجلبة النحاس.']]
+]}];
+const caseSaved=c=>S.products.find(p=>p.ok&&p.name.trim()===c.name);
+function drawCases(){$('#cases').innerHTML=CASES.map(c=>`<div class="card" id="case-${c.id}"><h2>${esc(c.name)} <span class="badge b-ok">مؤكدة</span></h2><p>المشاكل اللي ظهرت فيه وحلولها. وقّف الماكينة قبل أي ظبط بالإيد.</p>${c.items.map(([t,im,s])=>`<details><summary>${t}</summary><ol>${s.map(x=>`<li>${x}</li>`).join('')}</ol>${im?`<img class="guide" src="guide/${im}.jpg" alt="${esc(t)}" loading="lazy" decoding="async" onerror="this.remove()">`:''}</details>`).join('')}</div>`).join('')}
+function drawFix(){drawCases();$('#fixlist').innerHTML=FIX.map(f=>`<details><summary>${f[0]}</summary><ol>${f[1].map(x=>`<li>${x}</li>`).join('')}</ol></details>`).join('')}
 
 /* ---------- الإعدادات ---------- */
 function drawSetup(){
@@ -749,6 +768,8 @@ document.addEventListener('click',e=>{
     calibrate(p)}
   else if(a==='calibp'){const p=S.products.find(x=>x.id===id);calibrate(p)}
   else if(a==='open'){const p=S.products.find(x=>x.id===id);$('#pname').value=p.name;$('#pl').value=p.l;$('#pw').value=p.w;$('#ph').value=p.h;show('run');gen(p)}
+  else if(a==='case'){show('fix');$('#case-'+id).scrollIntoView()}
+  else if(a==='casenum'){cur=null;$('#out').innerHTML='';$('#pname').value=CASES.find(x=>x.id===id).name;['pl','pw','ph'].forEach(i=>$('#'+i).value='');show('run');$('#pl').focus();toast('اكتب المقاس، واطلع الكارت، وعدّل الأرقام زي الماكينة، واحفظه كمؤكد')}
   else if(a==='delp'){if(confirm('تحذف الظبطة دي؟')){S.products=S.products.filter(x=>x.id!==id);save();drawProducts()}}
   else if(a==='addparam'){S.params.push({id:uid(),name:'بند جديد',unit:'',kind:'manual',hint:'',photo:'',x:null,y:null});save();drawSetup()}
   else if(a==='delparam'){if(confirm('تحذف البند ده؟')){S.params=S.params.filter(x=>x.id!==id);save();drawSetup()}}
