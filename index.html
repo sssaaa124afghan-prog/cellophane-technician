@@ -240,7 +240,7 @@ body{padding-bottom:calc(110px + var(--safe-b))}
 </head>
 <body>
 <div class="wrap">
-  <header class="hero"><div class="eyebrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M3 12h18M8 7V4h8v3"/></svg>Wuxi SICI · Siemens Smart 700 · <bdi dir="ltr">v4.5</bdi></div>
+  <header class="hero"><div class="eyebrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M3 12h18M8 7V4h8v3"/></svg>Wuxi SICI · Siemens Smart 700 · <bdi dir="ltr">v4.6</bdi></div>
   <h1>فني ماكينة السلوفان</h1>
   <p class="sub">اكتب أبعاد البوكس، ويطلعلك كارت الظبط كامل بالترتيب.</p></header>
 
@@ -586,7 +586,7 @@ function saveProduct(ok){
 
 /* ---------- المحفوظ ---------- */
 function drawProducts(){
-  const cs=CASES.map(c=>{const s=caseSaved(c);return `<div class="item"><div><div class="t">${esc(c.name)} <span class="badge b-ok">مؤكدة</span></div><div class="d" style="direction:rtl;text-align:start">${s?'المشاكل والحلول بالصور':'التركيبة مؤكدة، ناقص تسجيل المقاس وأرقام الشاشة'}</div></div><div class="row">${s?'':`<button class="sm" data-act="casenum" data-id="${c.id}">سجّل أرقامه</button>`}<button class="sm" data-act="case" data-id="${c.id}">المشاكل والحلول</button></div></div>`}).join('');
+  const cs=CASES.map(c=>{const s=caseSaved(c);return `<div class="item"><div><div class="t">${esc(c.name)} ${caseBadge(c)}</div><div class="d" style="direction:rtl;text-align:start">${c.trial?'تعليمات التركيب والتشغيل بالصور':s?'المشاكل والحلول بالصور':'التركيبة مؤكدة، ناقص تسجيل المقاس وأرقام الشاشة'}</div></div><div class="row">${s?'':`<button class="sm" data-act="casenum" data-id="${c.id}">سجّل أرقامه</button>`}<button class="sm" data-act="case" data-id="${c.id}">${c.trial?'التعليمات':'المشاكل والحلول'}</button></div></div>`}).join('');
   $('#plist').innerHTML=cs+(S.products.length?S.products.map(p=>`<div class="item">
     <div><div class="t">${esc(p.name)} <span class="badge ${p.ok?'b-ok':'b-try'}">${p.ok?'مؤكدة':'تجربة'}</span></div>
     <div class="d">${p.l} × ${p.w} × ${p.h} mm · ${esc(p.date||'')}</div></div>
@@ -659,9 +659,18 @@ const CASES=[{id:'rosegold',name:'بوكس رشوش روز جولد',date:'2026-
  ['المثلث بيتكرمش عند دخلة البوكس','entry-height',['القالب بنفس مقاس البوكس، والبوكس داخل عدل وفي النص.','سن اللوح المدبب فوق المثلث العلوي مباشرة: واطي ارفعه، عالي نزّله، 1 مم في المرة ونفس الارتفاع في الناحيتين.']],
  ['شرح كل جزء عند دخلة البوكس','entry',['وظيفة كل جزء والوضع الصح والظبط. وظايف الأجزاء 3 و4 و6 و8 مفهومة من الصور، مش من الكتالوج.']],
  ['العمود السفلي بيطلع ببطء','rod',['بيسرع لما ترفع Host: ده طبيعي، حركته مربوطة بسرعة الماكينة.','بيطلع بتقطيع: افصل الكهربا والهوا، نضّف العمود والجلبة النحاس، ونقطتين زيت خفيف.','اللوح الأبيض هو البطيء: محبس السلندر ربع لفة عكس عقارب الساعة.','ماتفكش مسامير الجلبة النحاس.']]
+]},{id:'amador',name:'بوكس امادور',date:'2026-12-30',trial:true,lead:'145.7 × 100 × 48.3 مم. تركيبة مقترحة لسه ما اتجربتش. امشي بالترتيب، ووقّف الماكينة قبل أي ظبط بالإيد.',items:[
+ ['1. القالب','entry',['ركّب طقم القالب 160×104×58.5 (NO.4-4). هو الأقرب: العرض زيادة 4 مم والارتفاع زيادة 10.2 مم.','البديل 190×100×65 (NO.12-4): العرض مظبوط، بس الارتفاع زيادة 16.7 مم.','اجمع قطع الطقم كلها قبل الفك، وعلّم مكان كل مسمار.']],
+ ['2. الجانبين','side',['قرّب الجانبين من الماكينة لحد 1 إلى 1.5 مم من البوكس من كل جنب. الطول مش محتاج تبطين.','مرّر البوكس بإيدك: يعدي عدل ومن غير حشر.']],
+ ['3. ارتفاع ألواح الطي','fold',['ظبّط الوحدة السفلية لحد ما المسافة فوق وتحت البوكس تبقى 1.5 إلى 3 مم وزي بعض. الفتحة المحسوبة 52.3 مم.','لو القالب منع الألواح تقرّب، وقّف وشوف خطوة التبطين.']],
+ ['4. أول تجربة',null,['Film length 311.6، وFilm feeding 300، وHost 12، وFront side pusher 50.','عرض الرول حوالي 209 مم. الحرارة 167 للطول و169 للجنبين، مأخوذة من كلاسيك افينتوس.','3 بوكسات بـ Single Cycle. لو طلعوا سليمين، ارفع Host درجة درجة لحد 21.']],
+ ['5. اللحام في نص الجنب','seam',['ابدأ بالوحدة العلوية على حوالي 15.3 سم على المسطرة عند الحرف السفلي (رقم تجريبي).','التراكب فوق النص: ارفعها. تحت النص: نزّلها. 5 مم في المرة.']],
+ ['6. التبطين (بس لو الألواح ماوصلتش)','lining',['قطعة تفلون أو أسيتال حوالي 9 مم من تحت، متثبتة بمسامير راسها غاطسة.','ماينفعش كرتون أو فوم أو شريط لاصق.','لو المثلثات فضلت وحشة بعد 3 بوكسات، الحل قالب بمقاسه.']],
+ ['7. النسخة الأطول بحوالي 37 مم',null,['نفس العرض والارتفاع، فـ Film length وHost والارتفاعات زي ما هم.','وسّع الجانبين على الطول الجديد. عرض الرول حوالي 246 مم.','ينفع قالب 160 لو مفيش فيه قطعة طولها ثابت، وإلا قالب 190.']]
 ]}];
-const caseSaved=c=>S.products.find(p=>p.ok&&p.name.trim()===c.name);
-function drawCases(){$('#cases').innerHTML=CASES.map(c=>`<div class="card" id="case-${c.id}"><h2>${esc(c.name)} <span class="badge b-ok">مؤكدة</span></h2><p>المشاكل اللي ظهرت فيه وحلولها. وقّف الماكينة قبل أي ظبط بالإيد.</p>${c.items.map(([t,im,s])=>`<details><summary>${t}</summary><ol>${s.map(x=>`<li>${x}</li>`).join('')}</ol>${im?`<img class="guide" src="guide/${im}.jpg" alt="${esc(t)}" loading="lazy" decoding="async" onerror="this.remove()">`:''}</details>`).join('')}</div>`).join('')}
+const caseSaved=c=>S.products.find(p=>(p.ok||c.trial)&&p.name.trim()===c.name);
+const caseBadge=c=>{const p=caseSaved(c);return c.trial&&!(p&&p.ok)?'<span class="badge b-try">تجربة</span>':'<span class="badge b-ok">مؤكدة</span>'};
+function drawCases(){$('#cases').innerHTML=CASES.map(c=>`<div class="card" id="case-${c.id}"><h2>${esc(c.name)} ${caseBadge(c)}</h2><p>${c.lead||'المشاكل اللي ظهرت فيه وحلولها. وقّف الماكينة قبل أي ظبط بالإيد.'}</p>${c.items.map(([t,im,s])=>`<details><summary>${t}</summary><ol>${s.map(x=>`<li>${x}</li>`).join('')}</ol>${im?`<img class="guide" src="guide/${im}.jpg" alt="${esc(t)}" loading="lazy" decoding="async" onerror="this.remove()">`:''}</details>`).join('')}</div>`).join('')}
 function drawFix(){drawCases();$('#fixlist').innerHTML=FIX.map(f=>`<details><summary>${f[0]}</summary><ol>${f[1].map(x=>`<li>${x}</li>`).join('')}</ol></details>`).join('')}
 
 /* ---------- الإعدادات ---------- */
@@ -869,6 +878,18 @@ if((S.engine||0)<8){
   const fp=S.params.find(p=>p.id==='filmlen'),fd=DEF.params.find(p=>p.id==='filmlen');
   if(fp&&fd&&String(fp.hint).includes('الارتفاع 63 لسه'))fp.hint=fd.hint;
   S.engine=8;save()}
+if((S.engine||0)<9){
+  /* v4.6: قوالب موجودة + بوكس امادور كتجربة (مش بيدخل في المعايرة لأنه مش مؤكد) */
+  [['m4','160*104*58.5 NO.4-4',160,104,58.5],['m12','190*100*65 NO.12-4',190,100,65],['m159','قالب 159*80.7*81',159,80.7,81]].forEach(([id,name,l,w,h])=>{
+    if(!S.molds.some(m=>m.l===l&&m.w===w&&m.h===h))S.molds.push({id,name,l,w,h})});
+  const l=145.7,w=100,h=48.3,name='بوكس امادور';
+  if(!S.products.some(p=>p.name.trim()===name)){
+    const k=calc(l,w,h),vals={};S.params.forEach(p=>{if(p.auto)vals[p.id]=autoVal(p,l,w,h,k)});
+    Object.assign(vals,{mold:'160*104*58.5 NO.4-4 (تجربة)',host:'12',fpusher:'50'});
+    S.products.push({id:'amador',name,l,w,h,vals,ok:false,adj:k.tempAdj,date:'2026-12-30',
+      note:'تركيبة مقترحة لسه ما اتجربتش. القالب أوسع: العرض +4 والارتفاع +10.2 مم. الوحدة العلوية حوالي 15.3 سم (تجريبي). الخطوات بالصور في «العيوب».'});
+  }
+  S.engine=9;save()}
 }
 migrate();
 drawFix();
